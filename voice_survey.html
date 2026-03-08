@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ερωτηματολόγιο – Φωνητική Έκδοση</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap');
+
+  :root {
+    --bg: #1A1A2E;
+    --surface: #16213E;
+    --card: #0F3460;
+    --accent: #E94560;
+    --accent-glow: rgba(233,69,96,0.3);
+    --text: #EAEAEA;
+    --text-dim: #8892B0;
+    --success: #64FFDA;
+    --listening: #E94560;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Atkinson Hyperlegible', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 700px;
+    width: 100%;
+  }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--surface);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .progress-text {
+    font-size: 14px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  /* ── Question card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius);
+    padding: 40px 36px;
+    text-align: center;
+    min-height: 340px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #533483, var(--accent));
+    background-size: 200% 100%;
+    animation: shimmer 3s ease infinite;
+  }
+
+  @keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .section-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    background: var(--card);
+    color: var(--text-dim);
+  }
+
+  .question-text {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .question-hint {
+    font-size: 15px;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+  }
+
+  /* ── Options display ── */
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+    margin-bottom: 20px;
+  }
+
+  .option-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    transition: all 0.2s;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .option-row:hover {
+    border-color: var(--accent);
+    background: rgba(233,69,96,0.08);
+  }
+
+  .option-row.selected {
+    border-color: var(--success);
+    background: rgba(100,255,218,0.08);
+  }
+
+  .option-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.08);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .option-row.selected .option-key {
+    background: var(--success);
+    color: var(--bg);
+  }
+
+  /* ── Likert horizontal ── */
+  .options-likert {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .likert-btn {
+    width: 64px; height: 64px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 2px solid transparent;
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-family: inherit;
+  }
+
+  .likert-btn span {
+    font-size: 9px;
+    font-weight: 400;
+    color: var(--text-dim);
+  }
+
+  .likert-btn:hover {
+    border-color: var(--accent);
+    background: rgba(233,69,96,0.1);
+  }
+
+  .likert-btn.selected {
+    border-color: var(--success);
+    background: rgba(100,255,218,0.12);
+  }
+
+  /* ── Mic indicator ── */
+  .mic-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .mic-icon {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: all 0.3s;
+  }
+
+  .mic-icon.listening {
+    border-color: var(--listening);
+    box-shadow: 0 0 0 8px var(--accent-glow);
+    animation: pulse-mic 1.2s ease infinite;
+  }
+
+  @keyframes pulse-mic {
+    0%, 100% { box-shadow: 0 0 0 4px var(--accent-glow); }
+    50% { box-shadow: 0 0 0 12px rgba(233,69,96,0.15); }
+  }
+
+  .mic-status {
+    font-size: 14px;
+    color: var(--text-dim);
+    min-height: 20px;
+  }
+
+  .mic-status.active {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .heard-text {
+    font-size: 16px;
+    color: var(--success);
+    font-weight: 700;
+    min-height: 24px;
+    margin-top: 4px;
+  }
+
+  /* ── Nav buttons ── */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    gap: 12px;
+  }
+
+  .btn {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .btn-ghost:hover { background: rgba(255,255,255,0.04); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: #D63851; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn:focus { outline: 3px solid var(--success); outline-offset: 2px; }
+
+  /* ── Speaking indicator ── */
+  .speaking-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--success);
+    border-radius: 50%;
+    margin-right: 6px;
+    animation: blink 0.6s ease infinite alternate;
+    vertical-align: middle;
+  }
+
+  @keyframes blink { from { opacity: 1; } to { opacity: 0.2; } }
+
+  /* ── Success ── */
+  .success-view {
+    text-align: center;
+    padding: 60px 20px;
+    display: none;
+  }
+
+  .success-view.active { display: block; }
+
+  .success-view h2 { color: var(--success); font-size: 28px; margin-bottom: 12px; }
+  .success-view p { color: var(--text-dim); font-size: 18px; }
+
+  /* ── Keyboard hint ── */
+  .kb-hint {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 12px;
+    opacity: 0.7;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .card { padding: 28px 20px; min-height: 280px; }
+    .question-text { font-size: 18px; }
+    .likert-btn { width: 52px; height: 52px; font-size: 18px; }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 / 0</div>
+  </div>
+
+  <div class="card" id="card">
+    <div class="section-badge" id="sectionBadge"></div>
+    <div class="question-text" id="questionText"></div>
+    <div class="question-hint" id="questionHint"></div>
+    <div id="optionsArea"></div>
+
+    <div class="mic-area" id="micArea">
+      <div class="mic-icon" id="micIcon">&#127908;</div>
+      <div class="mic-status" id="micStatus">Πείτε την απάντησή σας</div>
+      <div class="heard-text" id="heardText"></div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-ghost" id="btnPrev" onclick="goPrev()">&#8592; Πίσω</button>
+    <button class="btn btn-primary" id="btnNext" onclick="goNext()">Επόμενο &#8594;</button>
+  </div>
+
+  <div class="kb-hint" id="kbHint">Μπορείτε επίσης να πατήσετε τον αριθμό ή το γράμμα στο πληκτρολόγιο</div>
+
+  <div class="success-view" id="successView">
+    <h2>Ευχαριστούμε!</h2>
+    <p>Οι απαντήσεις σας καταγράφηκαν επιτυχώς.</p>
+  </div>
+</div>
+
+<script>
+(function() {
+
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzMVtB1Pq1Tf-WS5abqHNB-kX_OfYlsymRWg9v-H_Ce42F8UB5OC-bOMtPEIUwEKkauRA/exec';
+
+  // ═══════════════════════════════════════════
+  // ΟΡΙΣΜΟΣ ΕΡΩΤΗΣΕΩΝ
+  // ═══════════════════════════════════════════
+
+  const questions = [];
+  const answers = {};
+
+  // Helper: push question
+  function addQ(id, section, text, type, options, hint) {
+    questions.push({ id, section, text, type, options: options || [], hint: hint || '' });
+  }
+
+  // ΜΕΡΟΣ Α
+  addQ('gender', 'Μέρος Α – Δημογραφικά', 'Φύλο', 'radio',
+    [{key:'1', label:'Άνδρας', value:'male'}, {key:'2', label:'Γυναίκα', value:'female'}, {key:'3', label:'Άλλο', value:'other'}],
+    'Πείτε 1, 2 ή 3');
+
+  addQ('age', 'Μέρος Α – Δημογραφικά', 'Πόσων χρονών είστε;', 'number', [], 'Πείτε τον αριθμό, π.χ. «σαράντα πέντε»');
+
+  addQ('vision', 'Μέρος Α – Δημογραφικά', 'Επίπεδο οπτικής αναπηρίας', 'radio',
+    [{key:'1', label:'Ολική τύφλωση', value:'total'}, {key:'2', label:'Σοβαρά μειωμένη όραση', value:'severe'}, {key:'3', label:'Μειωμένη όραση', value:'low'}],
+    'Πείτε 1, 2 ή 3');
+
+  addQ('impact', 'Μέρος Α – Δημογραφικά', 'Πόσο επηρεάζει η οπτική αναπηρία την καθημερινή σας λειτουργικότητα;', 'likert10', [],
+    'Πείτε αριθμό από 1 έως 10. 1 σημαίνει καθόλου, 10 σημαίνει πάρα πολύ');
+
+  addQ('onset', 'Μέρος Α – Δημογραφικά', 'Χρόνος εμφάνισης αναπηρίας', 'radio',
+    [{key:'1', label:'Εκ γενετής', value:'congenital'}, {key:'2', label:'Επίκτητη', value:'acquired'}],
+    'Πείτε 1 ή 2');
+
+  addQ('education', 'Μέρος Α – Δημογραφικά', 'Επίπεδο εκπαίδευσης', 'radio',
+    [{key:'1', label:'Πρωτοβάθμια', value:'primary'}, {key:'2', label:'Δευτεροβάθμια', value:'secondary'},
+     {key:'3', label:'Τριτοβάθμια', value:'tertiary'}, {key:'4', label:'Μεταπτυχιακό', value:'postgrad'}],
+    'Πείτε 1, 2, 3 ή 4');
+
+  addQ('tools', 'Μέρος Α – Δημογραφικά', 'Ποια εργαλεία τεχνητής νοημοσύνης χρησιμοποιείτε;', 'multi',
+    [{key:'1', label:'ChatGPT', value:'chatgpt'}, {key:'2', label:'Gemini', value:'gemini'},
+     {key:'3', label:'Be My Eyes AI', value:'bemyeyes'}, {key:'4', label:'Seeing AI', value:'seeingai'},
+     {key:'5', label:'Άλλο', value:'other_tool'}, {key:'6', label:'Κανένα', value:'none'}],
+    'Πείτε τους αριθμούς, π.χ. «1 και 3». Ή πείτε «τέλος» όταν ολοκληρώσετε');
+
+  // ΜΕΡΟΣ Β – UTAUT (Likert 1-5)
+  var utautQs = [
+    ['u1', 'Η χρήση της τεχνητής νοημοσύνης αυξάνει την παραγωγικότητά μου'],
+    ['u2', 'Η τεχνητή νοημοσύνη κάνει τις καθημερινές μου δραστηριότητες πιο εύκολες'],
+    ['u3', 'Πιστεύω ότι η τεχνητή νοημοσύνη είναι χρήσιμη στη ζωή μου'],
+    ['u4', 'Η εκμάθηση της χρήσης της τεχνητής νοημοσύνης είναι εύκολη για μένα'],
+    ['u5', 'Είναι εύκολο για μένα να γίνω επιδέξιος στη χρήση της τεχνητής νοημοσύνης'],
+    ['u6', 'Η αλληλεπίδραση με την τεχνητή νοημοσύνη είναι σαφής και κατανοητή'],
+    ['u7', 'Οι άνθρωποι που είναι σημαντικοί για μένα πιστεύουν ότι πρέπει να χρησιμοποιώ τεχνητή νοημοσύνη'],
+    ['u8', 'Άτομα που εκτιμώ με ενθαρρύνουν να χρησιμοποιώ την τεχνητή νοημοσύνη'],
+    ['u9', 'Έχω τους απαραίτητους πόρους για να χρησιμοποιώ την τεχνητή νοημοσύνη'],
+    ['u10', 'Έχω τις απαραίτητες γνώσεις για να χρησιμοποιώ την τεχνητή νοημοσύνη'],
+    ['u11', 'Υπάρχει διαθέσιμη βοήθεια όταν αντιμετωπίζω προβλήματα με την τεχνητή νοημοσύνη'],
+    ['u12', 'Σκοπεύω να χρησιμοποιώ την τεχνητή νοημοσύνη συχνά στο μέλλον'],
+  ];
+  utautQs.forEach(function(q) {
+    addQ(q[0], 'Μέρος Β – Αποδοχή Τεχνολογίας', q[1], 'likert5', [],
+      'Πείτε αριθμό από 1 έως 5. 1 διαφωνώ απόλυτα, 5 συμφωνώ απόλυτα');
+  });
+
+  // ΜΕΡΟΣ Γ – ROSENBERG (Likert 1-4)
+  var roseQs = [
+    ['r1', 'Αισθάνομαι ότι είμαι ένα άτομο αξιόλογο, τουλάχιστον στην ίδια βάση με τους άλλους'],
+    ['r2', 'Αισθάνομαι ότι έχω αρκετά καλά χαρακτηριστικά'],
+    ['r3', 'Γενικά, τείνω να θεωρώ ότι είμαι ένας αποτυχημένος'],
+    ['r4', 'Είμαι ικανός να κάνω πράγματα εξίσου καλά με τους περισσότερους άλλους ανθρώπους'],
+    ['r5', 'Αισθάνομαι ότι δεν έχω και πολλά πράγματα για τα οποία να είμαι υπερήφανος'],
+    ['r6', 'Έχω θετική στάση απέναντι στον εαυτό μου'],
+    ['r7', 'Γενικά, είμαι ικανοποιημένος από τον εαυτό μου'],
+    ['r8', 'Θα επιθυμούσα να είχα περισσότερο αυτοσεβασμό'],
+    ['r9', 'Αισθάνομαι σίγουρα άχρηστος κάποιες φορές'],
+    ['r10', 'Κάποιες φορές νομίζω ότι δεν είμαι καθόλου καλός'],
+  ];
+  roseQs.forEach(function(q) {
+    addQ(q[0], 'Μέρος Γ – Αυτοεκτίμηση', q[1], 'likert4', [],
+      'Πείτε αριθμό από 1 έως 4. 1 διαφωνώ απόλυτα, 4 συμφωνώ απόλυτα');
+  });
+
+  // ΜΕΡΟΣ Δ – ROTTER
+  var rotterQs = [
+    ['rot1', 'Α. Πολλά από τα δυσάρεστα πράγματα στη ζωή των ανθρώπων οφείλονται εν μέρει στην κακή τους τύχη', 'Β. Οι ατυχίες των ανθρώπων προκύπτουν από τα λάθη που κάνουν οι ίδιοι'],
+    ['rot2', 'Α. Μία από τις κύριες αιτίες που έχουμε πολέμους είναι επειδή οι άνθρωποι δεν ενδιαφέρονται αρκετά για την πολιτική', 'Β. Πάντα θα υπάρχουν πόλεμοι, όσο κι αν προσπαθούν οι άνθρωποι να τους αποτρέψουν'],
+    ['rot3', 'Α. Μακροπρόθεσμα, οι άνθρωποι παίρνουν τον σεβασμό που τους αξίζει', 'Β. Δυστυχώς, η αξία ενός ανθρώπου συχνά περνά απαρατήρητη'],
+    ['rot4', 'Α. Η ιδέα ότι οι δάσκαλοι είναι άδικοι με τους μαθητές είναι ανοησία', 'Β. Οι βαθμοί των μαθητών επηρεάζονται πολύ από τυχαία γεγονότα'],
+    ['rot5', 'Α. Χωρίς τις κατάλληλες ευκαιρίες, κάποιος δεν μπορεί να γίνει ικανός ηγέτης', 'Β. Οι ικανοί που δεν γίνονται ηγέτες απλώς δεν εκμεταλλεύτηκαν τις ευκαιρίες τους'],
+    ['rot6', 'Α. Κάποιοι άνθρωποι απλά δεν σας συμπαθούν, όσο κι αν προσπαθήσετε', 'Β. Όσοι δεν γίνονται συμπαθείς δεν ξέρουν πώς να φέρονται'],
+    ['rot7', 'Α. Αυτό που πρόκειται να συμβεί, θα συμβεί', 'Β. Η εμπιστοσύνη στην τύχη δεν λειτούργησε τόσο καλά όσο η απόφαση για δράση'],
+    ['rot8', 'Α. Για έναν προετοιμασμένο μαθητή σπάνια υπάρχει άδικη εξέταση', 'Β. Πολλές φορές οι ερωτήσεις εξετάσεων είναι άσχετες με την ύλη'],
+    ['rot9', 'Α. Η επιτυχία είναι θέμα σκληρής δουλειάς, η τύχη δεν παίζει ρόλο', 'Β. Η καλή δουλειά εξαρτάται από το να βρεθείς στο σωστό μέρος τη σωστή στιγμή'],
+    ['rot10', 'Α. Ο μέσος πολίτης μπορεί να επηρεάσει τις κυβερνητικές αποφάσεις', 'Β. Ο κόσμος διοικείται από λίγους και ο απλός άνθρωπος δεν μπορεί να κάνει πολλά'],
+    ['rot11', 'Α. Όταν κάνω σχέδια, είμαι σχεδόν σίγουρος ότι μπορώ να τα πραγματοποιήσω', 'Β. Δεν αξίζει να σχεδιάζεις πολύ μπροστά, πολλά εξαρτώνται από την τύχη'],
+    ['rot12', 'Α. Το να παίρνω αυτό που θέλω δεν έχει σχέση με την τύχη', 'Β. Πολλές φορές θα μπορούσαμε να αποφασίσουμε ρίχνοντας ένα κέρμα'],
+    ['rot13', 'Α. Το ποιος γίνεται αφεντικό εξαρτάται από τύχη', 'Β. Η ηγεσία εξαρτάται από ικανότητα, όχι τύχη'],
+    ['rot14', 'Α. Είμαστε θύματα δυνάμεων που δεν μπορούμε να ελέγξουμε', 'Β. Με ενεργή συμμετοχή μπορούμε να ελέγξουμε τα γεγονότα'],
+    ['rot15', 'Α. Η ζωή μας ελέγχεται από τυχαία γεγονότα', 'Β. Δεν υπάρχει πραγματικά τύχη'],
+    ['rot16', 'Α. Είναι δύσκολο να ξέρεις αν κάποιος σε συμπαθεί', 'Β. Οι φίλοι σου εξαρτώνται από το πόσο καλός άνθρωπος είσαι'],
+    ['rot17', 'Α. Τα δυσάρεστα εξισορροπούνται μακροπρόθεσμα από τα ευχάριστα', 'Β. Οι ατυχίες οφείλονται σε έλλειψη ικανότητας ή τεμπελιά'],
+    ['rot18', 'Α. Με προσπάθεια μπορούμε να εξαλείψουμε τη διαφθορά', 'Β. Είναι δύσκολο να ελέγξουμε τι κάνουν οι πολιτικοί'],
+    ['rot19', 'Α. Δεν καταλαβαίνω πώς βαθμολογούν οι δάσκαλοι', 'Β. Υπάρχει άμεση σχέση μεταξύ διαβάσματος και βαθμών'],
+    ['rot20', 'Α. Ένας καλός ηγέτης αφήνει τους ανθρώπους να αποφασίσουν μόνοι τους', 'Β. Ένας ικανός ηγέτης καθορίζει τη δουλειά του καθενός'],
+    ['rot21', 'Α. Νιώθω ότι έχω λίγη επιρροή σε αυτά που μου συμβαίνουν', 'Β. Δεν πιστεύω ότι η τύχη παίζει σημαντικό ρόλο στη ζωή μου'],
+    ['rot22', 'Α. Οι μοναχικοί δεν προσπαθούν να γίνουν φιλικοί', 'Β. Δεν αξίζει να προσπαθείς, αν αρέσεις σε κάποιον, αρέσεις'],
+    ['rot23', 'Α. Δίνεται υπερβολική έμφαση στα αθλήματα στο σχολείο', 'Β. Τα ομαδικά αθλήματα χτίζουν χαρακτήρα'],
+    ['rot24', 'Α. Αυτό που μου συμβαίνει είναι δική μου υπόθεση', 'Β. Δεν έχω αρκετό έλεγχο στην κατεύθυνση της ζωής μου'],
+    ['rot25', 'Α. Δεν καταλαβαίνω γιατί οι πολιτικοί συμπεριφέρονται έτσι', 'Β. Οι άνθρωποι είναι υπεύθυνοι για την κακή διακυβέρνηση'],
+    ['rot26', 'Α. Υπάρχει σχέση μεταξύ σκληρής δουλειάς και ανταμοιβής', 'Β. Ό,τι και να κάνεις, η ανταμοιβή δεν έρχεται πάντα'],
+    ['rot27', 'Α. Με αρκετή προσπάθεια μπορείς να πετύχεις σε κάθε μάθημα', 'Β. Κάποια μαθήματα είναι αδύνατο να τα περάσεις'],
+    ['rot28', 'Α. Η επιτυχία εξαρτάται από τις προσπάθειες του καθενός', 'Β. Η επιτυχία είναι κυρίως θέμα τύχης'],
+    ['rot29', 'Α. Οι άνθρωποι ελέγχουν τη μοίρα τους', 'Β. Πολλά στη ζωή είναι πέρα από τον έλεγχό μας'],
+  ];
+  rotterQs.forEach(function(q) {
+    addQ(q[0], 'Μέρος Δ – Κέντρο Ελέγχου', '', 'rotter',
+      [{key:'Α', label: q[1], value:'A'}, {key:'Β', label: q[2], value:'B'}],
+      'Πείτε Α ή Β');
+  });
+
+  // ═══════════════════════════════════════════
+  // STATE
+  // ═══════════════════════════════════════════
+  var currentQ = -1; // -1 = intro
+  var totalQ = questions.length;
+  var multiSelected = [];
+  var recognition = null;
+  var synth = window.speechSynthesis;
+  var speaking = false;
+  var srSupported = ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window);
+
+  // DOM
+  var card = document.getElementById('card');
+  var sectionBadge = document.getElementById('sectionBadge');
+  var questionText = document.getElementById('questionText');
+  var questionHint = document.getElementById('questionHint');
+  var optionsArea = document.getElementById('optionsArea');
+  var micIcon = document.getElementById('micIcon');
+  var micStatus = document.getElementById('micStatus');
+  var heardText = document.getElementById('heardText');
+  var micArea = document.getElementById('micArea');
+  var progressFill = document.getElementById('progressFill');
+  var progressText = document.getElementById('progressText');
+  var btnPrev = document.getElementById('btnPrev');
+  var btnNext = document.getElementById('btnNext');
+  var kbHint = document.getElementById('kbHint');
+
+  // ═══════════════════════════════════════════
+  // TTS
+  // ═══════════════════════════════════════════
+  function speak(text, callback) {
+    synth.cancel();
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'el-GR';
+    utter.rate = 0.95;
+
+    // Try to find a Greek voice
+    var voices = synth.getVoices();
+    for (var i = 0; i < voices.length; i++) {
+      if (voices[i].lang && voices[i].lang.startsWith('el')) {
+        utter.voice = voices[i];
+        break;
+      }
+    }
+
+    utter.onend = function() {
+      speaking = false;
+      if (callback) callback();
+    };
+    speaking = true;
+    synth.speak(utter);
+  }
+
+  // Load voices
+  if (synth.onvoiceschanged !== undefined) {
+    synth.onvoiceschanged = function() {};
+  }
+
+  // ═══════════════════════════════════════════
+  // SPEECH RECOGNITION
+  // ═══════════════════════════════════════════
+  function startListening(onResult) {
+    if (!srSupported) return;
+
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SR();
+    recognition.lang = 'el-GR';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    recognition.continuous = false;
+
+    micIcon.classList.add('listening');
+    micStatus.textContent = 'Ακούω...';
+    micStatus.classList.add('active');
+
+    recognition.onresult = function(event) {
+      var transcript = event.results[0][0].transcript.trim().toLowerCase();
+      heardText.textContent = '«' + transcript + '»';
+      micIcon.classList.remove('listening');
+      micStatus.textContent = '';
+      micStatus.classList.remove('active');
+      if (onResult) onResult(transcript);
+    };
+
+    recognition.onerror = function() {
+      micIcon.classList.remove('listening');
+      micStatus.textContent = 'Δεν κατάλαβα. Δοκιμάστε ξανά ή πατήστε πλήκτρο.';
+      micStatus.classList.remove('active');
+      // Retry after a pause
+      setTimeout(function() { startListening(onResult); }, 2000);
+    };
+
+    recognition.onend = function() {
+      micIcon.classList.remove('listening');
+      micStatus.classList.remove('active');
+    };
+
+    recognition.start();
+  }
+
+  function stopListening() {
+    if (recognition) {
+      try { recognition.abort(); } catch(e) {}
+      recognition = null;
+    }
+    micIcon.classList.remove('listening');
+    micStatus.textContent = '';
+    micStatus.classList.remove('active');
+  }
+
+  // ═══════════════════════════════════════════
+  // PARSE VOICE INPUT
+  // ═══════════════════════════════════════════
+
+  // Greek number words
+  var numberWords = {
+    'ένα':1,'ενα':1,'μία':1,'μια':1,'πρώτο':1,
+    'δύο':2,'δυο':2,'δεύτερο':2,
+    'τρία':3,'τρια':3,'τρεις':3,'τρίτο':3,
+    'τέσσερα':4,'τεσσερα':4,'τέσσερις':4,'τέταρτο':4,
+    'πέντε':5,'πεντε':5,'πέμπτο':5,
+    'έξι':6,'εξι':6,'έκτο':6,
+    'εφτά':7,'επτά':7,'εφτα':7,'επτα':7,'έβδομο':7,
+    'οκτώ':8,'οχτώ':8,'οκτω':8,'οχτω':8,'όγδοο':8,
+    'εννιά':9,'εννέα':9,'εννια':9,'εννεα':9,'ένατο':9,
+    'δέκα':10,'δεκα':10,'δέκατο':10,
+    'είκοσι':20,'εικοσι':20,'τριάντα':30,'τριαντα':30,'σαράντα':40,'σαραντα':40,
+    'πενήντα':50,'πενηντα':50,'εξήντα':60,'εξηντα':60,'εβδομήντα':70,'εβδομηντα':70,
+    'ογδόντα':80,'ογδοντα':80,'ενενήντα':90,'ενενηντα':90,'εκατό':100,'εκατο':100,
+  };
+
+  function parseNumber(text) {
+    // Try direct digit
+    var m = text.match(/\d+/);
+    if (m) return parseInt(m[0]);
+
+    // Try word
+    var words = text.split(/\s+/);
+    var total = 0;
+    var found = false;
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i].replace(/[,.!;]/g, '');
+      if (numberWords[w] !== undefined) {
+        total += numberWords[w];
+        found = true;
+      }
+    }
+    return found ? total : null;
+  }
+
+  function parseAB(text) {
+    text = text.replace(/[.,!;:]/g, '').trim();
+    if (text.match(/^[αa]/i) || text.indexOf('πρώτ') >= 0 || text === '1' || text === 'ένα') return 'A';
+    if (text.match(/^[βb]/i) || text.indexOf('δεύτερ') >= 0 || text === '2' || text === 'δύο') return 'B';
+    // Check for alpha/vita
+    if (text.indexOf('άλφα') >= 0) return 'A';
+    if (text.indexOf('βήτα') >= 0 || text.indexOf('βητα') >= 0) return 'B';
+    return null;
+  }
+
+  // ═══════════════════════════════════════════
+  // RENDER QUESTION
+  // ═══════════════════════════════════════════
+
+  function renderIntro() {
+    sectionBadge.textContent = 'Εισαγωγή';
+    questionText.textContent = 'Εργαλεία Τεχνητής Νοημοσύνης, Αυτοεκτίμηση και Κέντρο Ελέγχου σε Ενήλικες με Οπτική Αναπηρία';
+    questionHint.textContent = 'Πανεπιστήμιο Μακεδονίας. Η συμμετοχή είναι ανώνυμη. Πατήστε «Επόμενο» ή πείτε «επόμενο» για να ξεκινήσετε.';
+    optionsArea.innerHTML = '';
+    micArea.style.display = 'flex';
+    heardText.textContent = '';
+    btnNext.textContent = 'Ξεκινήστε →';
+    btnPrev.style.visibility = 'hidden';
+    progressFill.style.width = '0%';
+    progressText.textContent = 'Εισαγωγή';
+
+    speak('Καλώς ορίσατε στο ερωτηματολόγιο του Πανεπιστημίου Μακεδονίας. Η συμμετοχή είναι ανώνυμη. Πείτε «επόμενο» ή πατήστε Enter για να ξεκινήσετε.', function() {
+      if (srSupported) {
+        startListening(function(text) {
+          if (text.indexOf('επόμενο') >= 0 || text.indexOf('ξεκίνα') >= 0 || text.indexOf('ναι') >= 0 || text.indexOf('αρχή') >= 0) {
+            goNext();
+          }
+        });
+      }
+    });
+  }
+
+  function renderQuestion(idx) {
+    var q = questions[idx];
+    stopListening();
+    synth.cancel();
+    heardText.textContent = '';
+
+    sectionBadge.textContent = q.section;
+    questionText.textContent = q.text || (q.type === 'rotter' ? 'Ερώτηση ' + q.id.replace('rot','') : '');
+    questionHint.textContent = q.hint;
+    micArea.style.display = srSupported ? 'flex' : 'none';
+    micStatus.textContent = 'Πείτε την απάντησή σας';
+    micStatus.classList.remove('active');
+    btnPrev.style.visibility = 'visible';
+    btnNext.textContent = idx === totalQ - 1 ? 'Υποβολή' : 'Επόμενο →';
+
+    var pct = Math.round(((idx + 1) / totalQ) * 100);
+    progressFill.style.width = pct + '%';
+    progressText.textContent = (idx + 1) + ' / ' + totalQ;
+
+    // Render options
+    optionsArea.innerHTML = '';
+
+    if (q.type === 'radio' || q.type === 'multi' || q.type === 'rotter') {
+      var div = document.createElement('div');
+      div.className = 'options-list';
+      q.options.forEach(function(opt) {
+        var row = document.createElement('div');
+        row.className = 'option-row';
+        if (answers[q.id] === opt.value || (Array.isArray(answers[q.id]) && answers[q.id].indexOf(opt.value) >= 0)) {
+          row.classList.add('selected');
+        }
+        row.innerHTML = '<span class="option-key">' + opt.key + '</span><span>' + opt.label + '</span>';
+        row.onclick = function() { selectOption(q, opt.value); };
+        div.appendChild(row);
+      });
+      optionsArea.appendChild(div);
+    } else if (q.type === 'likert5') {
+      var div = document.createElement('div');
+      div.className = 'options-likert';
+      var labels5 = ['Διαφωνώ\nαπόλυτα','Διαφωνώ','Ουδέτερο','Συμφωνώ','Συμφωνώ\nαπόλυτα'];
+      for (var i = 1; i <= 5; i++) {
+        var btn = document.createElement('button');
+        btn.className = 'likert-btn';
+        btn.innerHTML = i + '<span>' + labels5[i-1].replace('\n','<br>') + '</span>';
+        if (answers[q.id] === String(i)) btn.classList.add('selected');
+        (function(val) { btn.onclick = function() { selectOption(q, String(val)); }; })(i);
+        div.appendChild(btn);
+      }
+      optionsArea.appendChild(div);
+    } else if (q.type === 'likert4') {
+      var div = document.createElement('div');
+      div.className = 'options-likert';
+      var labels4 = ['Διαφωνώ\nαπόλυτα','Διαφωνώ','Συμφωνώ','Συμφωνώ\nαπόλυτα'];
+      for (var i = 1; i <= 4; i++) {
+        var btn = document.createElement('button');
+        btn.className = 'likert-btn';
+        btn.innerHTML = i + '<span>' + labels4[i-1].replace('\n','<br>') + '</span>';
+        if (answers[q.id] === String(i)) btn.classList.add('selected');
+        (function(val) { btn.onclick = function() { selectOption(q, String(val)); }; })(i);
+        div.appendChild(btn);
+      }
+      optionsArea.appendChild(div);
+    } else if (q.type === 'likert10') {
+      var div = document.createElement('div');
+      div.className = 'options-likert';
+      for (var i = 1; i <= 10; i++) {
+        var btn = document.createElement('button');
+        btn.className = 'likert-btn';
+        btn.textContent = i;
+        if (answers[q.id] === String(i)) btn.classList.add('selected');
+        (function(val) { btn.onclick = function() { selectOption(q, String(val)); }; })(i);
+        div.appendChild(btn);
+      }
+      optionsArea.appendChild(div);
+    } else if (q.type === 'number') {
+      // Number shown as text after voice
+    }
+
+    // Build speech text
+    var speechText = q.text || '';
+    if (q.type === 'rotter') {
+      speechText = 'Ερώτηση ' + q.id.replace('rot','') + '. ' + q.options[0].label + '. Ή. ' + q.options[1].label + '. Πείτε Α ή Β.';
+    } else if (q.type === 'radio' || q.type === 'multi') {
+      speechText += '. ';
+      q.options.forEach(function(opt) { speechText += opt.key + ', ' + opt.label + '. '; });
+      speechText += q.hint;
+    } else {
+      speechText += '. ' + q.hint;
+    }
+
+    speak(speechText, function() {
+      if (srSupported) listenForAnswer(q);
+    });
+  }
+
+  // ═══════════════════════════════════════════
+  // LISTEN FOR ANSWER
+  // ═══════════════════════════════════════════
+
+  function listenForAnswer(q) {
+    startListening(function(transcript) {
+      var handled = false;
+
+      // Navigation commands
+      if (transcript.indexOf('επόμενο') >= 0 || transcript.indexOf('συνέχεια') >= 0) {
+        goNext(); return;
+      }
+      if (transcript.indexOf('πίσω') >= 0 || transcript.indexOf('προηγούμενο') >= 0) {
+        goPrev(); return;
+      }
+      if (transcript.indexOf('επανάλαβε') >= 0 || transcript.indexOf('ξανά') >= 0) {
+        renderQuestion(currentQ); return;
+      }
+
+      if (q.type === 'rotter') {
+        var ab = parseAB(transcript);
+        if (ab) { selectOption(q, ab); handled = true; }
+      } else if (q.type === 'likert5' || q.type === 'likert4' || q.type === 'likert10' || q.type === 'number') {
+        var num = parseNumber(transcript);
+        var max = q.type === 'likert5' ? 5 : q.type === 'likert4' ? 4 : q.type === 'likert10' ? 10 : 120;
+        var min = q.type === 'number' ? 18 : 1;
+        if (num !== null && num >= min && num <= max) {
+          selectOption(q, String(num)); handled = true;
+        }
+      } else if (q.type === 'radio') {
+        var num = parseNumber(transcript);
+        if (num !== null && num >= 1 && num <= q.options.length) {
+          selectOption(q, q.options[num - 1].value); handled = true;
+        }
+      } else if (q.type === 'multi') {
+        // Parse multiple numbers
+        var nums = [];
+        var words = transcript.split(/[\s,]+/);
+        words.forEach(function(w) {
+          var n = parseNumber(w);
+          if (n && n >= 1 && n <= q.options.length) nums.push(n);
+        });
+        if (transcript.indexOf('τέλος') >= 0 || transcript.indexOf('ready') >= 0) {
+          goNext(); return;
+        }
+        if (nums.length > 0) {
+          nums.forEach(function(n) {
+            var val = q.options[n - 1].value;
+            if (!answers[q.id]) answers[q.id] = [];
+            if (answers[q.id].indexOf(val) < 0) answers[q.id].push(val);
+          });
+          renderQuestion(currentQ); // re-render to show selected
+          return;
+        }
+      }
+
+      if (!handled) {
+        speak('Δεν κατάλαβα. ' + q.hint, function() {
+          listenForAnswer(q);
+        });
+      }
+    });
+  }
+
+  // ═══════════════════════════════════════════
+  // SELECT OPTION
+  // ═══════════════════════════════════════════
+
+  function selectOption(q, value) {
+    stopListening();
+
+    if (q.type === 'multi') {
+      if (!answers[q.id]) answers[q.id] = [];
+      var idx = answers[q.id].indexOf(value);
+      if (idx >= 0) answers[q.id].splice(idx, 1);
+      else answers[q.id].push(value);
+      renderQuestion(currentQ);
+      return;
+    }
+
+    answers[q.id] = value;
+
+    // Visual feedback
+    var label = value;
+    if (q.options.length > 0) {
+      for (var i = 0; i < q.options.length; i++) {
+        if (q.options[i].value === value) { label = q.options[i].label; break; }
+      }
+    }
+
+    speak('Επιλέξατε ' + label, function() {
+      // Auto-advance after 0.5s
+      setTimeout(function() { goNext(); }, 500);
+    });
+
+    // Update visual
+    var rows = optionsArea.querySelectorAll('.option-row, .likert-btn');
+    rows.forEach(function(r) { r.classList.remove('selected'); });
+    // Mark selected
+    if (q.type === 'likert5' || q.type === 'likert4' || q.type === 'likert10') {
+      var btns = optionsArea.querySelectorAll('.likert-btn');
+      btns.forEach(function(b) {
+        if (b.textContent.trim().startsWith(value)) b.classList.add('selected');
+      });
+    } else {
+      var optRows = optionsArea.querySelectorAll('.option-row');
+      q.options.forEach(function(opt, i) {
+        if (opt.value === value && optRows[i]) optRows[i].classList.add('selected');
+      });
+    }
+  }
+
+  // ═══════════════════════════════════════════
+  // NAVIGATION
+  // ═══════════════════════════════════════════
+
+  window.goNext = function() {
+    stopListening();
+    synth.cancel();
+    if (currentQ < totalQ - 1) {
+      currentQ++;
+      renderQuestion(currentQ);
+    } else if (currentQ === totalQ - 1) {
+      submitForm();
+    } else {
+      currentQ = 0;
+      renderQuestion(0);
+    }
+  };
+
+  window.goPrev = function() {
+    stopListening();
+    synth.cancel();
+    if (currentQ > 0) {
+      currentQ--;
+      renderQuestion(currentQ);
+    } else if (currentQ === 0) {
+      currentQ = -1;
+      renderIntro();
+    }
+  };
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', function(e) {
+    if (currentQ < 0) {
+      if (e.key === 'Enter') goNext();
+      return;
+    }
+
+    var q = questions[currentQ];
+
+    if (e.key === 'Enter') { goNext(); return; }
+    if (e.key === 'Backspace') { goPrev(); return; }
+    if (e.key === 'r' || e.key === 'R') { renderQuestion(currentQ); return; } // repeat
+
+    // Number keys
+    var num = parseInt(e.key);
+    if (!isNaN(num) && num >= 0) {
+      if (q.type === 'likert5' && num >= 1 && num <= 5) selectOption(q, String(num));
+      else if (q.type === 'likert4' && num >= 1 && num <= 4) selectOption(q, String(num));
+      else if (q.type === 'likert10' && num >= 1 && num <= 9) selectOption(q, String(num));
+      else if (q.type === 'radio' && num >= 1 && num <= q.options.length) selectOption(q, q.options[num-1].value);
+      else if (q.type === 'multi' && num >= 1 && num <= q.options.length) selectOption(q, q.options[num-1].value);
+    }
+    // 10 for likert10
+    if (e.key === '0' && q.type === 'likert10') selectOption(q, '10');
+
+    // A/B for Rotter
+    if (q.type === 'rotter') {
+      if (e.key === 'a' || e.key === 'A' || e.key === 'α') selectOption(q, 'A');
+      if (e.key === 'b' || e.key === 'B' || e.key === 'β') selectOption(q, 'B');
+    }
+  });
+
+  // ═══════════════════════════════════════════
+  // SUBMIT
+  // ═══════════════════════════════════════════
+
+  function submitForm() {
+    stopListening();
+    speak('Αποστολή απαντήσεων. Παρακαλώ περιμένετε.');
+    btnNext.textContent = 'Αποστολή...';
+    btnNext.disabled = true;
+
+    // Convert multi arrays to comma strings
+    if (Array.isArray(answers.tools)) answers.tools = answers.tools.join(', ');
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(answers)
+    })
+    .then(function() {
+      document.querySelector('.card').style.display = 'none';
+      document.querySelector('.nav-row').style.display = 'none';
+      document.querySelector('.progress-wrap').style.display = 'none';
+      document.getElementById('kbHint').style.display = 'none';
+      document.getElementById('successView').classList.add('active');
+      speak('Ευχαριστούμε για τη συμμετοχή σας! Οι απαντήσεις σας καταγράφηκαν επιτυχώς.');
+    })
+    .catch(function() {
+      speak('Υπήρξε πρόβλημα. Δοκιμάστε ξανά.');
+      btnNext.textContent = 'Υποβολή';
+      btnNext.disabled = false;
+    });
+  }
+
+  // ═══════════════════════════════════════════
+  // INIT
+  // ═══════════════════════════════════════════
+  renderIntro();
+
+})();
+</script>
+
+</body>
+</html>
